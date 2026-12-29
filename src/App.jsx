@@ -6,6 +6,7 @@ import HomeScreen from './components/HomeScreen.jsx'
 import LoadScreen from './components/LoadScreen.jsx'
 import VictoryScreen from './components/VictoryScreen.jsx'
 import { getMode } from './state/modes.js'
+import { useBackToHome } from './state/useBackToHome.js'
 import { useGame } from './state/useGame.js'
 import { useHeroes } from './state/useHeroes.js'
 
@@ -33,17 +34,23 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [screen])
 
+  const goHome = useCallback(() => {
+    setPendingModeId(null)
+    quit()
+  }, [quit])
+  const leave = useBackToHome(screen !== 'home', goHome)
+
   function selectMode(modeId) {
     if (heroes.status === 'ready') start(getMode(modeId), heroes.heroes)
     else setPendingModeId(modeId)
   }
 
   if (game && game !== revealedGame) {
-    return <GameScreen game={game} bestScore={bestScore} onPick={pick} onQuit={quit} onFinished={revealResult} />
+    return <GameScreen game={game} bestScore={bestScore} onPick={pick} onQuit={leave} onFinished={revealResult} />
   }
 
   if (game) {
-    const resultProps = { game, onPlayAgain: () => start(game.mode, heroes.heroes), onChangeMode: quit }
+    const resultProps = { game, onPlayAgain: () => start(game.mode, heroes.heroes), onChangeMode: leave }
 
     if (game.status === 'won') return <VictoryScreen {...resultProps} />
     if (game.status === 'lost' && game.mode.id === 'endless') {
@@ -53,7 +60,7 @@ function App() {
   }
 
   if (pendingModeId) {
-    return <LoadScreen status={heroes.status} onRetry={heroes.retry} onBack={() => setPendingModeId(null)} />
+    return <LoadScreen status={heroes.status} onRetry={heroes.retry} onBack={leave} />
   }
 
   return <HomeScreen bestScore={bestScore} onSelectMode={selectMode} />
