@@ -2,7 +2,7 @@
   "name": "Memory Legends: See See",
   "short_name": "Memory Legends",
   "start_url": "/",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0A0F1E",
   "theme_color": "#0A0F1E",
   "icons": [
